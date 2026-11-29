@@ -10275,11 +10275,11 @@ export default function App() {
     console.log("[StartTest] resolvedSuite:", resolvedSuite ? {readingData:!!resolvedSuite.readingData, writingData:!!resolvedSuite.writingData, listeningData:!!resolvedSuite.listeningData} : null);
 
     if (!resolvedSuite) {
-      alert("Test data not found. Please contact your administrator.\n\nSuite ID: " + suiteId + "\nSuites in DB: " + (db.testSuites?.length||0));
+      console.warn("[StartTest] Suite not found:", suiteId);
       return;
     }
     if (!hasContent(resolvedSuite)) {
-      alert("Test content could not be loaded. Please refresh the page and try again.\n\nIf the problem persists, ask your admin to click 'Sync Tests to Cloud' in the Tests panel.\n\nDiagnostics: Tests in DB=" + (db.tests?.length||0) + " | Suite=" + (resolvedSuite?.name||suiteId) + " | Reading=" + !!resolvedSuite?.readingData + " | Writing=" + !!resolvedSuite?.writingData + " | Listening=" + !!resolvedSuite?.listeningData);
+      console.warn("[StartTest] Suite has no content:", suiteId);
       return;
     }
 

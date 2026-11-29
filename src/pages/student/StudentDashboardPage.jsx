@@ -853,11 +853,11 @@ export default function StudentDashboardPage() {
     }
 
     if (!resolvedSuite) {
-      alert("Test data not found. Please contact your administrator.\n\nSuite ID: " + suiteId);
+      console.warn("[StartTest] Suite not found:", suiteId);
       return;
     }
     if (!hasContent(resolvedSuite)) {
-      alert("Test content could not be loaded. Please refresh and try again.\n\nIf the problem persists, ask your admin to click 'Sync Tests to Cloud'.");
+      console.warn("[StartTest] Suite has no content:", suiteId);
       return;
     }
 
