@@ -843,7 +843,7 @@ export default function StudentDashboardPage() {
       db = loadDB();
       resolvedSuite = tryBuild(db);
 
-      if (!hasContent(resolvedSuite) && (db.tests?.length||0) === 0) {
+      if (!hasContent(resolvedSuite)) {
         await new Promise(r => setTimeout(r, 3000));
         _invalidateTestItemCache();
         await reloadDB();

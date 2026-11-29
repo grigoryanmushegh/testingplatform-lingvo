@@ -301,11 +301,14 @@ async function _doFetchParticipantsAndTests(timeoutMs=10000) {
   const rowsErr      = rowsResult.status==="fulfilled"     ? rowsResult.value.error    : {message:"timeout"};
   let   testItemRows = testRowsResult.status==="fulfilled" ? testRowsResult.value.data : null;
   if(rowsErr) console.warn("[DB] participants query error:",rowsErr.message);
-  // Update test_item cache only on a successful fresh fetch
+  // Update test_item cache only on a successful fresh fetch; fall back to stale cache on failure
   if(testItemCacheStale && testItemRows) {
     _cachedTestItemRows = testItemRows;
     _lastTestItemFetch = Date.now();
-  } else if(!testItemCacheStale) {
+  } else {
+    if(testItemCacheStale && !testItemRows) {
+      console.warn("[DB] test_item fetch failed/timed-out — using stale cache as fallback");
+    }
     testItemRows = _cachedTestItemRows;
   }
   return { allRows, rowsErr, testItemRows };
