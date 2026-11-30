@@ -80,12 +80,16 @@ export async function getAllStudents() {
   if (!supabase) {
     try { return JSON.parse(localStorage.getItem(OFFLINE_DEV_STUDENTS_KEY)||"[]"); } catch { return []; }
   }
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("student_accounts")
     .select("id,student_id,full_name,email,username,phone,status,force_pw_change,created_at,password_hash")
     .neq("status", "deleted")
     .order("created_at", { ascending: false })
     .limit(1000);
+  if (error) {
+    console.error("[getAllStudents] Supabase error:", error.message, error);
+    throw new Error(error.message);
+  }
   // Cache for offline login
   if (data) { try { localStorage.setItem(OFFLINE_DEV_STUDENTS_KEY, JSON.stringify(data)); } catch {} }
   return (data || []).map(({ password_hash: _, ...s }) => s);

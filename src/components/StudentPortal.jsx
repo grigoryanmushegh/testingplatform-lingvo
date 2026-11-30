@@ -1573,6 +1573,7 @@ export function StudentsManager({ testSuites=[], adminName="admin", isTeacher=fa
   const [students, setStudents]       = useState([]);
   const [assignments, setAssignments] = useState([]);
   const [loading, setLoading]         = useState(true);
+  const [loadError, setLoadError]     = useState("");
   const [search, setSearch]           = useState(initialSearch);
   const [profile, setProfile]         = useState(null);
   const [profileAttempts, setProfileAttempts] = useState([]);
@@ -1597,11 +1598,13 @@ export function StudentsManager({ testSuites=[], adminName="admin", isTeacher=fa
 
   const load = useCallback(async()=>{
     setLoading(true);
+    setLoadError("");
     try {
       const [s,a]=await Promise.all([getAllStudents(),getAllAssignments()]);
       setStudents(s||[]); setAssignments(a||[]);
     } catch(e) {
-      console.warn("[StudentsManager] load error:", e?.message);
+      console.error("[StudentsManager] load error:", e?.message);
+      setLoadError(e?.message || "Failed to load students");
       setStudents([]); setAssignments([]);
     } finally {
       setLoading(false);
@@ -2142,6 +2145,10 @@ export function StudentsManager({ testSuites=[], adminName="admin", isTeacher=fa
       <input style={{...mk.input({maxWidth:360,marginBottom:16})}} value={search}
         onChange={e=>setSearch(e.target.value)} placeholder="Search by name, email, username, ID…"/>
       {loading?<div style={{textAlign:"center",padding:48,color:AD.muted}}>Loading students…</div>:
+        loadError?<div style={{...mk.card({padding:48,textAlign:"center"}),color:"#EF4444"}}>
+          ⚠ Failed to load students: {loadError}<br/>
+          <span style={{fontSize:12,color:AD.muted,marginTop:8,display:"block"}}>Check that the <code>student_accounts</code> table exists in Supabase (run supabase-student-portal.sql).</span>
+        </div>:
         filtered.length===0?<div style={{...mk.card({padding:48,textAlign:"center"}),color:AD.muted}}>
           {search?"No students match your search.":"No students yet. Add your first student!"}</div>:
         <div style={{...mk.card(),overflow:"hidden"}}>
