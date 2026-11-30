@@ -270,10 +270,6 @@ function _fetchParticipantsAndTests(timeoutMs=10000) {
 async function _doFetchParticipantsAndTests(timeoutMs=10000) {
   const withTimeout = (p, ms=timeoutMs) => Promise.race([p, new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),ms))]);
 
-  // Only fetch participants from the last 7 days — old data is already in localStorage.
-  // This keeps the query small (~3-8MB instead of 50-150MB) so it actually succeeds.
-  const cutoff14d = new Date(Date.now() - 7*24*60*60*1000).toISOString();
-
   // Test_item rows are large and rarely change — cache for 30 minutes to avoid hammering Supabase.
   const testItemCacheStale = Date.now() - _lastTestItemFetch > 30*60*1000;
 
@@ -282,9 +278,8 @@ async function _doFetchParticipantsAndTests(timeoutMs=10000) {
       supabase.from("participants")
         .select("id,email,type,data")
         .not("type","in","(test_item,test_del)")
-        .gte("created_at", cutoff14d)
         .order("created_at",{ascending:false})
-        .limit(150)
+        .limit(500)
     ),
     testItemCacheStale
       ? withTimeout(
