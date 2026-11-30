@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   LayoutDashboard, School, GraduationCap, BookOpen,
   CreditCard, ArrowLeft, Bell, User,
@@ -9,7 +9,8 @@ import MaterialsTasksManager from "./MaterialsTasksManager.jsx";
 import PaymentsManager from "./PaymentsManager.jsx";
 import LmsDashboard from "./LmsDashboard.jsx";
 import NotificationBell from "../admin/NotificationBell.jsx";
-import { MOCK_PAYMENTS, MOCK_GROUPS, MOCK_STUDENTS } from "../../lib/lmsDevMock.js";
+import { MOCK_PAYMENTS, MOCK_GROUPS } from "../../lib/lmsDevMock.js";
+import { getAllStudents } from "../../lib/studentDb.js";
 
 // ── Design tokens ─────────────────────────────────────────────────────────────
 const BRAND   = "#2D5DDC";
@@ -258,12 +259,22 @@ function NavItem({ id, label, Icon, active, onClick }) {
   );
 }
 
-// ── Students tab (from mock data) ─────────────────────────────────────────────
+// ── Students tab ─────────────────────────────────────────────────────────────
 function LmsStudents() {
   const [search, setSearch] = useState("");
-  const filtered = MOCK_STUDENTS.filter(s =>
-    s.full_name.toLowerCase().includes(search.toLowerCase()) ||
-    s.email.toLowerCase().includes(search.toLowerCase())
+  const [students, setStudents] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    getAllStudents()
+      .then(s => setStudents(s || []))
+      .catch(() => setStudents([]))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const filtered = students.filter(s =>
+    (s.full_name||"").toLowerCase().includes(search.toLowerCase()) ||
+    (s.email||"").toLowerCase().includes(search.toLowerCase())
   );
 
   return (
@@ -278,7 +289,7 @@ function LmsStudents() {
             Students
           </h1>
           <p style={{ fontSize: 13, color: T.muted, margin: "3px 0 0" }}>
-            {MOCK_STUDENTS.length} enrolled students
+            {loading ? "Loading…" : `${students.length} enrolled students`}
           </p>
         </div>
         <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
@@ -328,9 +339,14 @@ function LmsStudents() {
           <StudentRow key={s.student_id} student={s} last={i === filtered.length - 1}/>
         ))}
 
-        {filtered.length === 0 && (
+        {loading && (
           <div style={{ padding: "40px 20px", textAlign: "center", color: T.muted, fontSize: 13 }}>
-            No students match your search.
+            Loading students…
+          </div>
+        )}
+        {!loading && filtered.length === 0 && (
+          <div style={{ padding: "40px 20px", textAlign: "center", color: T.muted, fontSize: 13 }}>
+            {search ? "No students match your search." : "No students found."}
           </div>
         )}
       </div>
@@ -340,9 +356,10 @@ function LmsStudents() {
 
 function StudentRow({ student, last }) {
   const [hov, setHov] = useState(false);
-  const initials = student.full_name.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
+  const initials = (student.full_name||"?").split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
   const COLORS = ["#11CD87", "#8B5CF6", "#3B82F6", "#F59E0B", "#EF4444", "#EC4899"];
-  const color = COLORS[student.student_id.charCodeAt(student.student_id.length - 1) % COLORS.length];
+  const key = student.student_id || student.id || "x";
+  const color = COLORS[key.charCodeAt(key.length - 1) % COLORS.length];
 
   return (
     <div
